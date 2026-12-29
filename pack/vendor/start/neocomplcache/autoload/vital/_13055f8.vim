@@ -76,6 +76,16 @@ function! s:_import(name, scripts)
     endtry
 
     let sid = len(a:scripts) + 1  " We expect that the file newly read is +1.
+    " Vim 9 may reserve script IDs for "import autoload" entries, so look up
+    " the actual ID first instead of assuming contiguous script numbers.
+    if exists('*getscriptinfo')
+      for info in getscriptinfo()
+        if !info.autoload && s:_unify_path(fnamemodify(info.name, ':p')) ==# path
+          let sid = info.sid
+          break
+        endif
+      endfor
+    endif
     let a:scripts[path] = sid
   endif
   return s:_build_module(sid)

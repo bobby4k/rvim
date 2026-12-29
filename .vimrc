@@ -1,8 +1,12 @@
 " USER: bobby4kit
 " FILE: something single file vimrc
 
-" 非兼容vi模式 be iMproved, required 
-set nocompatible 
+" 非兼容vi模式 be iMproved, required
+set nocompatible
+
+" 与vsc保持一致leader and esc（须在首次使用<Leader>前设置）
+let g:mapleader = "\<Space>"
+inoremap jj <Esc>
 
 " 创建vim目录
 if !isdirectory(expand("~/.vim/"))
@@ -70,10 +74,10 @@ let &t_EI.="\e[1 q" "EI = NORMAL mode (ELSE)
 
 " 代码补全
 set wildmenu                             " vim自身命名行模式智能补全
-set wildmode=list:full
-set completeopt=menuone,preview,noselect " 补全时不显示窗口，只显示补全列表
+set wildmode=list:longest,full
+set completeopt=menuone,preview            " 补全时不自动选中，兼容 neocomplcache
 set omnifunc=syntaxcomplete#Complete     " 设置全能补全
-set shortmess+=c                         " 设置补全静默
+set shortmess=aoOtTIc                    " 补全静默等
 set cpt+=kspell                          " 设置补全单词
 
 " 搜索设置
@@ -94,8 +98,6 @@ set guioptions-=T " Also disable toolbar
 
 " Enable syntax highlighting
 syntax enable
-
-set shortmess=aoOtTI " Abbrev. of messages
 
 " Highlight current line
 set cursorline
@@ -119,9 +121,6 @@ set nospell
 
 " Height of the command bar
 set cmdheight=1
-" Turn on the Wild menu
-set wildmenu
-set wildmode=list:longest,full
 " Ignore compiled files
 set wildignore=*.so,*.swp,*.pyc,*.pyo,*.exe,*.7z
 if has("win32")
@@ -158,8 +157,8 @@ function! RCAlwaysCenterOrNot()
 endfunction
 
 " Make moving around works well in multi lines
-map <silent> j gj
-map <silent> k gk
+noremap <silent> j gj
+noremap <silent> k gk
 
 set virtualedit=block
 
@@ -196,7 +195,6 @@ if filereadable(expand("~/.vim/.last.session"))
     nnoremap <silent> <Leader>r :source ~/.vim/.last.session<CR>
 endif
 
-set completeopt=menu,preview,longest
 set pumheight=10
 
 " Automatically close the preview window when popup menu is invisible
@@ -256,18 +254,6 @@ set undodir=$HOME/.vim/undotree//
 " For regular expressions turn magic on
 set magic
 
-" Ignore case when searching
-set ignorecase
-
-" When searching try to be smart about cases
-set smartcase
-
-" Highlight search results
-set hlsearch
-
-" Makes search act like search in modern browsers
-set incsearch
-
 " Don't wrap around when jumping between search result
 " set nowrapscan
 
@@ -323,31 +309,26 @@ endif
 " ##鼠标 End
 
 " ##键功能 Start
-" backspace可向左删除 
+" backspace可向左删除
 set backspace=eol,start,indent
-
-" 与vsc保持一致leader and esc
-let g:mapleader = "\<Space>"
-imap jj <Esc>
 
 nnoremap <leader>qq :qa<CR>
 nnoremap <leader>qa :qa!<CR>
 nnoremap <leader>b :bn<CR>
 nnoremap <leader>1 :1b<CR>
 nnoremap <leader>2 :2b<CR>
-nnoremap <leader>3 :3b<CR> 
-nnoremap <leader>4 :4b<CR> 
-nnoremap <leader>5 :5b<CR> 
-nnoremap <leader>6 :6b<CR> 
-nnoremap <leader>7 :7b<CR> 
-nnoremap <leader>8 :8b<CR> 
-nnoremap <leader>9 :9b<CR> 
+nnoremap <leader>3 :3b<CR>
+nnoremap <leader>4 :4b<CR>
+nnoremap <leader>5 :5b<CR>
+nnoremap <leader>6 :6b<CR>
+nnoremap <leader>7 :7b<CR>
+nnoremap <leader>8 :8b<CR>
+nnoremap <leader>9 :9b<CR>
 nnoremap <silent> <leader>h :bprevious<cr>
 nnoremap <silent> <leader>l :bnext<cr>
 
 
-map <leader>s :w<CR>
-" imap <leader>s <Esc>:w<CR>i
+nnoremap <leader>s :w<CR>
 " ##键功能 End
 
 " ##插件 Start
@@ -355,7 +336,6 @@ map <leader>s :w<CR>
 " NERDTree 目录树 https://github.com/preservim/nerdtree
 nnoremap <leader>n :NERDTreeFocus<CR>
 nnoremap <C-n> :NERDTree<CR>
-nnoremap <C-t> :NERDTreeToggle<CR>
 nnoremap <C-f> :NERDTreeFind<CR>
 
 " Start NERDTree when Vim starts with a directory argument.
@@ -363,7 +343,7 @@ autocmd StdinReadPre * let s:std_in=1
 autocmd VimEnter * if argc() == 1 && isdirectory(argv()[0]) && !exists('s:std_in') |
     \ execute 'NERDTree' argv()[0] | wincmd p | enew | execute 'cd '.argv()[0] | endif
 " Refresh tree
-map <C-t> :call NERDTreeToggleAndRefresh()<CR>
+nnoremap <silent> <C-t> :call NERDTreeToggleAndRefresh()<CR>
 function NERDTreeToggleAndRefresh()
   :NERDTreeToggle
   if g:NERDTree.IsOpen()
@@ -397,52 +377,21 @@ let g:NERDCommentEmptyLines = 1
 let g:NERDTrimTrailingWhitespace = 1
 
 " enable nerdcommentertoggle to check all selected lines is commented or not
-let g:nerdtogglecheckalllines = 1
+let g:NERDToggleCheckAllLines = 1
 
 " 修改 nerdcommentertoggle 的快捷键为 <leader>/
 nmap <Leader>/ <Plug>NERDCommenterToggle
 xmap <Leader>/ <Plug>NERDCommenterToggle
 
-" ctags
-set tags=tags
-" 当打开文件时，自动设置 tags
-autocmd BufReadPost * call SetTags()
-
-function! SetTags()
-    let l:tags_file = findfile('tags', expand('%:p:h') . ';' , ';')
-
-    if !empty(l:tags_file)
-        " 检查 tags 是否已经包含这个文件
-        if index(tagfiles(), l:tags_file) == -1
-            let &tags .= ',' . l:tags_file
-        endif
-    else
-        set tags-=
-    endif
-endfunction
-
-" gutentags搜索工程目录的标志，碰到这些文件/目录名就停止向上一级目录递归 "
-let g:gutentags_project_root = ['.root', '.svn', '.git', '.project']
-
-" 所生成的数据文件的名称 "
-let g:gutentags_ctags_tagfile = '.tags'
-
-" 将自动生成的 tags 文件全部放入 ~/.cache/tags 目录中，避免污染工程目录 "
-" let s:vim_tags = expand('~/.cache/tags')
-let s:vim_tags = s:cachepath . '/gutentags'
-let g:gutentags_cache_dir = s:vim_tags
-" 检测 ~/.cache/tags 不存在就新建 "
-if !isdirectory(s:vim_tags)
-   silent! call mkdir(s:vim_tags, 'p')
-endif
-
-" 配置 ctags 的参数 "
-let g:gutentags_ctags_extra_args = ['--fields=+niazS', '--extra=+q']
-let g:gutentags_ctags_extra_args += ['--c++-kinds=+pxI']
-let g:gutentags_ctags_extra_args += ['--c-kinds=+px']
-
 " 补全插件 :NeoComplCacheEnable
 let g:neocomplcache_enable_at_startup = 1
+" 只保留 buffer 补全源，关闭其他非 buffer 补全源
+let g:neocomplcache_disabled_sources_list = {
+      \ '_': ['dictionary_complete', 'filename_complete',
+      \       'filename_include', 'include_complete',
+      \       'member_complete', 'omni_complete',
+      \       'syntax_complete', 'tags_complete', 'vim_complete'],
+      \ }
 augroup neocomplcache_lock
     autocmd!
     autocmd InsertEnter * :NeoComplCacheUnlock
@@ -457,7 +406,6 @@ let g:neocomplcache_temporary_dir = s:cachepath
 
 
 " 以下可选:
-" TagList 显示宏/变量/函数等Tag(依赖ctags) https://vim-taglist.sourceforge.net/installation.html
 " YouCompleteMe 代码补全(python) https://github.com/tabnine/YouCompleteMe
 " Syntastic语法检查 https://github.com/vim-syntastic/syntastic
 
